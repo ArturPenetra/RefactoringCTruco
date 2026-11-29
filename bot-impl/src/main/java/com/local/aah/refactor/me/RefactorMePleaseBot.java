@@ -89,13 +89,13 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         TrucoCard vira = intel.getVira();
 
         if (hasCopasAndZap(hand, vira)) {
-            return CardToPlay.of(getWeakestCardInHand(intel, vira));
+            return CardToPlay.of(getWeakestCardInHand(intel));
         }
 
         if (intel.getOpponentCard().isPresent()) {
             TrucoCard opponentCard = intel.getOpponentCard().get();
             TrucoCard strongestCardInHand = getStrongestCardInHand(intel);
-            TrucoCard weakestCardInHand = getWeakestCardInHand(intel, vira);
+            TrucoCard weakestCardInHand = getWeakestCardInHand(intel);
 
             if (strongestCardInHand.compareValueTo(opponentCard, vira) > 0) {
                 if (opponentCard.relativeValue(vira) < 8) {
@@ -111,10 +111,9 @@ public class RefactorMePleaseBot implements BotServiceProvider {
 
     private CardToPlay chooseCardSubsequentRound(GameIntel intel) {
         List<GameIntel.RoundResult> rounds = intel.getRoundResults();
-        TrucoCard vira = intel.getVira();
 
         if (opponentCardIsHiddenOrZap(intel)) {
-            return CardToPlay.of(getWeakestCardInHand(intel, vira));
+            return CardToPlay.of(getWeakestCardInHand(intel));
         }
 
         return switch (rounds.get(0)) {
@@ -128,7 +127,7 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         TrucoCard vira = intel.getVira();
         List<TrucoCard> hand = intel.getCards();
         TrucoCard strongestCardInHand = getStrongestCardInHand(intel);
-        TrucoCard weakestCardInHand = getWeakestCardInHand(intel, vira);
+        TrucoCard weakestCardInHand = getWeakestCardInHand(intel);
 
         if (strongestCardInHand.isZap(vira) && rounds.size() == 1) {
             return CardToPlay.of(weakestCardInHand);
@@ -185,7 +184,8 @@ public class RefactorMePleaseBot implements BotServiceProvider {
                 .max(Comparator.comparingInt(card -> card.relativeValue(vira))).get();
     }
 
-    private TrucoCard getWeakestCardInHand(GameIntel intel, TrucoCard vira) {
+    private TrucoCard getWeakestCardInHand(GameIntel intel) {
+        TrucoCard vira = intel.getVira();
         List<TrucoCard> cards = intel.getCards();
 
         return cards.stream().min(Comparator.comparingInt(card -> card.relativeValue(vira))).get();
