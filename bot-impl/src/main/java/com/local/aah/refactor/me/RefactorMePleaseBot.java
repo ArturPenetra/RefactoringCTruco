@@ -161,16 +161,16 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         if (!isFirstRound) {
             if (rounds.get(0).equals(GameIntel.RoundResult.WON)) {
                 int secondRoundPowerRank = getPowerRankSecondRound(hand, vira);
-                return switch (secondRoundPowerRank) {
-                    case 4 -> 1;
-                    case 3 -> 0;
-                    default -> -1;
-                };
+                return raiseResponseForPowerRank(secondRoundPowerRank);
             }
             return -1;
         }
 
-        return switch (firstRoundPowerRank) {
+        return raiseResponseForPowerRank(firstRoundPowerRank);
+    }
+
+    private int raiseResponseForPowerRank(int handPowerRank) {
+        return switch (handPowerRank) {
             case 4 -> 1;
             case 3 -> 0;
             default -> -1;
