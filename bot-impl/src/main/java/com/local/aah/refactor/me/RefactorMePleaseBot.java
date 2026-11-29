@@ -46,25 +46,37 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         }
 
         if (rounds.get(0).equals(GameIntel.RoundResult.WON)) {
-            int handPowerRank = getPowerRankSecondRound(hand, vira);
-            return (handPowerRank < 3);
+            return shouldRaiseAfterWinningFirstRound(hand, vira);
         }
 
         if (rounds.get(0).equals(GameIntel.RoundResult.DREW)) {
-            int handPowerRank = getPowerRankSecondRound(hand, vira);
-            return (handPowerRank > 3);
+            return shouldRaiseAfterDrawingFirstRound(hand, vira);
         }
 
         if (rounds.get(0).equals(GameIntel.RoundResult.LOST)) {
-            if (hasCopasAndZap(hand, vira)) {
-                return true;
-            }
-
-            int handPowerRank = getPowerRankSecondRound(hand, vira);
-            return (handPowerRank >= 3);
+            return shouldRaiseAfterLosingFirstRound(hand, vira);
         }
 
         return false;
+    }
+
+    private boolean shouldRaiseAfterWinningFirstRound(List<TrucoCard> hand, TrucoCard vira) {
+        int handPowerRank = getPowerRankSecondRound(hand, vira);
+        return (handPowerRank < 3);
+    }
+
+    private boolean shouldRaiseAfterDrawingFirstRound(List<TrucoCard> hand, TrucoCard vira) {
+        int handPowerRank = getPowerRankSecondRound(hand, vira);
+        return (handPowerRank > 3);
+    }
+
+    private boolean shouldRaiseAfterLosingFirstRound(List<TrucoCard> hand, TrucoCard vira) {
+        if (hasCopasAndZap(hand, vira)) {
+            return true;
+        }
+
+        int handPowerRank = getPowerRankSecondRound(hand, vira);
+        return (handPowerRank >= 3);
     }
 
     @Override
