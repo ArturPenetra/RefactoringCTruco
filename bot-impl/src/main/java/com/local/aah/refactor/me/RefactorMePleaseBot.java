@@ -201,27 +201,19 @@ public class RefactorMePleaseBot implements BotServiceProvider {
 
 
     public int getPowerRankFirstRound(List<TrucoCard> hand, TrucoCard vira) {
-        int power = getHandPower(hand, vira);
-
-        if (power >= 28 && power <= 36) {
-            return 4;
-        } else if (power >= 20 && power <= 27) {
-            return 3;
-        } else if (power >= 13 && power <= 19) {
-            return 2;
-        } else {
-            return 1;
-        }
+        return powerRank(getHandPower(hand, vira), 13, 20, 28, 36);
     }
 
     public int getPowerRankSecondRound(List<TrucoCard> hand, TrucoCard vira) {
-        int power = getHandPower(hand, vira);
+        return powerRank(getHandPower(hand, vira), 11, 16, 21, 25);
+    }
 
-        if (power >= 21 && power <= 25) {
+    private int powerRank(int power, int fairMin, int goodMin, int strongMin, int max) {
+        if (power >= strongMin && power <= max) {
             return 4;
-        } else if (power >= 16 && power <= 20) {
+        } else if (power >= goodMin && power < strongMin) {
             return 3;
-        } else if (power >= 11 && power <= 15) {
+        } else if (power >= fairMin && power < goodMin) {
             return 2;
         } else {
             return 1;
