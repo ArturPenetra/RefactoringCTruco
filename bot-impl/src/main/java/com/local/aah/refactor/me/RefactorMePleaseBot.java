@@ -94,7 +94,7 @@ public class RefactorMePleaseBot implements BotServiceProvider {
 
         if (intel.getOpponentCard().isPresent()) {
             TrucoCard opponentCard = intel.getOpponentCard().get();
-            TrucoCard strongestCardInHand = getStrongestCardInHand(intel, vira);
+            TrucoCard strongestCardInHand = getStrongestCardInHand(intel);
             TrucoCard weakestCardInHand = getWeakestCardInHand(intel, vira);
 
             if (strongestCardInHand.compareValueTo(opponentCard, vira) > 0) {
@@ -106,7 +106,7 @@ public class RefactorMePleaseBot implements BotServiceProvider {
                 return CardToPlay.of(weakestCardInHand);
             }
         }
-        return CardToPlay.of(getStrongestCardInHand(intel, vira));
+        return CardToPlay.of(getStrongestCardInHand(intel));
     }
 
     private CardToPlay chooseCardSubsequentRound(GameIntel intel) {
@@ -118,7 +118,7 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         }
 
         return switch (rounds.get(0)) {
-            case DREW, LOST -> CardToPlay.of(getStrongestCardInHand(intel, vira));
+            case DREW, LOST -> CardToPlay.of(getStrongestCardInHand(intel));
             case WON -> chooseCardAfterWinningFirstRound(intel);
         };
     }
@@ -127,7 +127,7 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         List<GameIntel.RoundResult> rounds = intel.getRoundResults();
         TrucoCard vira = intel.getVira();
         List<TrucoCard> hand = intel.getCards();
-        TrucoCard strongestCardInHand = getStrongestCardInHand(intel, vira);
+        TrucoCard strongestCardInHand = getStrongestCardInHand(intel);
         TrucoCard weakestCardInHand = getWeakestCardInHand(intel, vira);
 
         if (strongestCardInHand.isZap(vira) && rounds.size() == 1) {
@@ -177,7 +177,8 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         };
     }
 
-    private TrucoCard getStrongestCardInHand(GameIntel intel, TrucoCard vira) {
+    private TrucoCard getStrongestCardInHand(GameIntel intel) {
+        TrucoCard vira = intel.getVira();
         List<TrucoCard> cards = intel.getCards();
 
         return cards.stream()
