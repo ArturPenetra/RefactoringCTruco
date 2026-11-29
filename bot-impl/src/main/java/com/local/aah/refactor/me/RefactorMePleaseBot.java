@@ -15,9 +15,8 @@ public class RefactorMePleaseBot implements BotServiceProvider {
     public boolean getMaoDeOnzeResponse(GameIntel intel) {
         List<TrucoCard> hand = intel.getCards();
         TrucoCard vira = intel.getVira();
-        int opponentScore = intel.getOpponentScore();
 
-        if (opponentScore == 11) {
+        if (intel.getOpponentScore() == 11) {
             return true;
         }
         int handPowerRank = getPowerRankFirstRound(hand, vira);
