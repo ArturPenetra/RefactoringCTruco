@@ -123,12 +123,21 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         }
 
         if (rounds.get(0).equals(GameIntel.RoundResult.WON)) {
-            TrucoCard strongestCardInHand = getStrongestCardInHand(intel, vira);
-            TrucoCard weakestCardInHand = getWeakestCardInHand(intel, vira);
+            return chooseCardAfterWinningFirstRound(intel);
+        }
 
-            if (strongestCardInHand.isZap(vira) && rounds.size() == 1) {
-                return CardToPlay.of(weakestCardInHand);
-            }
+        return CardToPlay.of(hand.get(0));
+    }
+
+    private CardToPlay chooseCardAfterWinningFirstRound(GameIntel intel) {
+        List<GameIntel.RoundResult> rounds = intel.getRoundResults();
+        TrucoCard vira = intel.getVira();
+        List<TrucoCard> hand = intel.getCards();
+        TrucoCard strongestCardInHand = getStrongestCardInHand(intel, vira);
+        TrucoCard weakestCardInHand = getWeakestCardInHand(intel, vira);
+
+        if (strongestCardInHand.isZap(vira) && rounds.size() == 1) {
+            return CardToPlay.of(weakestCardInHand);
         }
 
         return CardToPlay.of(hand.get(0));
