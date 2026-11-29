@@ -45,16 +45,13 @@ public class RefactorMePleaseBot implements BotServiceProvider {
             return (handPowerRank == 4 || handPowerRank == 3);
         }
 
-        if (rounds.get(0).equals(GameIntel.RoundResult.WON)) {
-            return shouldRaiseAfterWinningFirstRound(hand, vira);
-        }
-
-        if (rounds.get(0).equals(GameIntel.RoundResult.DREW)) {
-            return shouldRaiseAfterDrawingFirstRound(hand, vira);
-        }
-
-        if (rounds.get(0).equals(GameIntel.RoundResult.LOST)) {
-            return shouldRaiseAfterLosingFirstRound(hand, vira);
+        switch (rounds.get(0)) {
+            case WON:
+                return shouldRaiseAfterWinningFirstRound(hand, vira);
+            case DREW:
+                return shouldRaiseAfterDrawingFirstRound(hand, vira);
+            case LOST:
+                return shouldRaiseAfterLosingFirstRound(hand, vira);
         }
 
         return false;
