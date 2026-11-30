@@ -53,13 +53,13 @@ public class RefactorMePleaseBot implements BotServiceProvider {
     }
 
     private boolean shouldRaiseAfterWinningFirstRound(List<TrucoCard> hand, TrucoCard vira) {
-        int handPowerRank = getPowerRankSecondRound(hand, vira);
-        return (handPowerRank < 3);
+        HandPower handPower = getSecondRoundHandPower(hand, vira);
+        return !handPower.isAtLeast(HandPower.GOOD);
     }
 
     private boolean shouldRaiseAfterDrawingFirstRound(List<TrucoCard> hand, TrucoCard vira) {
-        int handPowerRank = getPowerRankSecondRound(hand, vira);
-        return (handPowerRank > 3);
+        HandPower handPower = getSecondRoundHandPower(hand, vira);
+        return handPower == HandPower.STRONG;
     }
 
     private boolean shouldRaiseAfterLosingFirstRound(List<TrucoCard> hand, TrucoCard vira) {
