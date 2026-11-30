@@ -11,6 +11,8 @@ import java.util.List;
 
 public class RefactorMePleaseBot implements BotServiceProvider {
 
+    private final HandEvaluator handEvaluator = new HandEvaluator();
+
     @Override
     public boolean getMaoDeOnzeResponse(GameIntel intel) {
         List<TrucoCard> hand = intel.getCards();
@@ -191,21 +193,12 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         return cards.stream().min(Comparator.comparingInt(card -> card.relativeValue(vira))).get();
     }
 
-    private int getHandPower(List<TrucoCard> hand, TrucoCard vira) {
-        int power = 0;
-        for (TrucoCard card : hand) {
-            power += card.relativeValue(vira);
-        }
-        return power;
-    }
-
-
     private HandPower getFirstRoundHandPower(List<TrucoCard> hand, TrucoCard vira) {
-        return HandPower.forFirstRound(getHandPower(hand, vira));
+        return HandPower.forFirstRound(handEvaluator.getHandPower(hand, vira));
     }
 
     private HandPower getSecondRoundHandPower(List<TrucoCard> hand, TrucoCard vira) {
-        return HandPower.forSecondRound(getHandPower(hand, vira));
+        return HandPower.forSecondRound(handEvaluator.getHandPower(hand, vira));
     }
 
     private boolean isPair(GameIntel intel) {
