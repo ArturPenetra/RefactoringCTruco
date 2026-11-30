@@ -1,5 +1,7 @@
 package com.local.aah.refactor.me;
 
+import com.bueno.spi.model.CardRank;
+import com.bueno.spi.model.CardToPlay;
 import com.bueno.spi.model.GameIntel;
 import com.bueno.spi.model.TrucoCard;
 
@@ -34,5 +36,28 @@ class CardSelector {
             }
         }
         return weakestCard;
+    }
+
+    CardToPlay chooseCardAfterWinningFirstRound(GameIntel intel) {
+        List<GameIntel.RoundResult> rounds = intel.getRoundResults();
+        TrucoCard vira = intel.getVira();
+        List<TrucoCard> hand = intel.getCards();
+        TrucoCard strongestCardInHand = getStrongestCardInHand(intel);
+        TrucoCard weakestCardInHand = getWeakestCardInHand(intel);
+
+        if (strongestCardInHand.isZap(vira) && rounds.size() == 1) {
+            return CardToPlay.of(weakestCardInHand);
+        }
+
+        return CardToPlay.of(hand.get(0));
+    }
+
+    boolean opponentCardIsHiddenOrZap(GameIntel intel) {
+        if (intel.getOpponentCard().isPresent()) {
+            TrucoCard opponentCard = intel.getOpponentCard().get();
+            TrucoCard vira = intel.getVira();
+            return opponentCard.getRank().equals(CardRank.HIDDEN) || opponentCard.isZap(vira);
+        }
+        return false;
     }
 }

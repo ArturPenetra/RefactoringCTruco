@@ -115,37 +115,14 @@ public class RefactorMePleaseBot implements BotServiceProvider {
     private CardToPlay chooseCardSubsequentRound(GameIntel intel) {
         List<GameIntel.RoundResult> rounds = intel.getRoundResults();
 
-        if (opponentCardIsHiddenOrZap(intel)) {
+        if (cardSelector.opponentCardIsHiddenOrZap(intel)) {
             return CardToPlay.of(cardSelector.getWeakestCardInHand(intel));
         }
 
         return switch (rounds.get(0)) {
             case DREW, LOST -> CardToPlay.of(cardSelector.getStrongestCardInHand(intel));
-            case WON -> chooseCardAfterWinningFirstRound(intel);
+            case WON -> cardSelector.chooseCardAfterWinningFirstRound(intel);
         };
-    }
-
-    private CardToPlay chooseCardAfterWinningFirstRound(GameIntel intel) {
-        List<GameIntel.RoundResult> rounds = intel.getRoundResults();
-        TrucoCard vira = intel.getVira();
-        List<TrucoCard> hand = intel.getCards();
-        TrucoCard strongestCardInHand = cardSelector.getStrongestCardInHand(intel);
-        TrucoCard weakestCardInHand = cardSelector.getWeakestCardInHand(intel);
-
-        if (strongestCardInHand.isZap(vira) && rounds.size() == 1) {
-            return CardToPlay.of(weakestCardInHand);
-        }
-
-        return CardToPlay.of(hand.get(0));
-    }
-
-    private boolean opponentCardIsHiddenOrZap(GameIntel intel) {
-        if (intel.getOpponentCard().isPresent()) {
-            TrucoCard opponentCard = intel.getOpponentCard().get();
-            TrucoCard vira = intel.getVira();
-            return opponentCard.getRank().equals(CardRank.HIDDEN) || opponentCard.isZap(vira);
-        }
-        return false;
     }
 
 
