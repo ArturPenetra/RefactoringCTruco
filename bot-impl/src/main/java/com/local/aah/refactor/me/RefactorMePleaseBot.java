@@ -19,9 +19,9 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         if (intel.getOpponentScore() == 11) {
             return true;
         }
-        int handPowerRank = getPowerRankFirstRound(hand, vira);
+        HandPower handPower = getFirstRoundHandPower(hand, vira);
 
-        return handPowerRank >= 3;
+        return handPower.isAtLeast(HandPower.GOOD);
 
     }
 
