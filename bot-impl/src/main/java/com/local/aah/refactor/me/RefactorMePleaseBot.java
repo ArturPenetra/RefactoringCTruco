@@ -65,7 +65,7 @@ public class RefactorMePleaseBot implements BotServiceProvider {
     }
 
     private boolean shouldRaiseAfterLosingFirstRound(List<TrucoCard> hand, TrucoCard vira) {
-        if (hasCopasAndZap(hand, vira)) {
+        if (handEvaluator.hasCopasAndZap(hand, vira)) {
             return true;
         }
 
@@ -90,7 +90,7 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         List<TrucoCard> hand = intel.getCards();
         TrucoCard vira = intel.getVira();
 
-        if (hasCopasAndZap(hand, vira)) {
+        if (handEvaluator.hasCopasAndZap(hand, vira)) {
             return CardToPlay.of(getWeakestCardInHand(intel));
         }
 
@@ -157,7 +157,7 @@ public class RefactorMePleaseBot implements BotServiceProvider {
 
         HandPower firstRoundHandPower = handEvaluator.getFirstRoundHandPower(hand, vira);
 
-        if (isPair(intel)) return 0;
+        if (handEvaluator.isPair(intel)) return 0;
 
         if (!isFirstRound) {
             if (rounds.get(0).equals(GameIntel.RoundResult.WON)) {
@@ -191,33 +191,6 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         List<TrucoCard> cards = intel.getCards();
 
         return cards.stream().min(Comparator.comparingInt(card -> card.relativeValue(vira))).get();
-    }
-
-    private boolean isPair(GameIntel intel) {
-        long pairCount = intel.getCards().stream()
-                .filter(card -> card.isManilha(intel.getVira()))
-                .count();
-
-        return pairCount == 2;
-    }
-
-    public boolean hasCopasAndZap(List<TrucoCard> hand, TrucoCard vira) {
-        boolean hasCopas = false;
-        boolean hasZap = false;
-
-        for (TrucoCard card : hand) {
-            if (card.isCopas(vira)) {
-                hasCopas = true;
-            } else if (card.isZap(vira)) {
-                hasZap = true;
-            }
-
-            if (hasCopas && hasZap) {
-                break;
-            }
-        }
-
-        return hasCopas && hasZap;
     }
 
     public TrucoCard weakestCapableOfWin(TrucoCard opponentCard, TrucoCard vira, List<TrucoCard> hand) {
