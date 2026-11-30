@@ -40,9 +40,9 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         }
 
         if (rounds.isEmpty()) {
-            int handPowerRank = getPowerRankFirstRound(hand, vira);
+            HandPower handPower = getFirstRoundHandPower(hand, vira);
 
-            return (handPowerRank == 4 || handPowerRank == 3);
+            return handPower.isAtLeast(HandPower.GOOD);
         }
 
         return switch (rounds.get(0)) {
