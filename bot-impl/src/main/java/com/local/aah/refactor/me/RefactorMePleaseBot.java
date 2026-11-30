@@ -12,7 +12,7 @@ import java.util.List;
 public class RefactorMePleaseBot implements BotServiceProvider {
 
     private final HandEvaluator handEvaluator = new HandEvaluator();
-    private final CardSelector cardSelector = new CardSelector();
+    private final CardSelector cardSelector = new CardSelector(handEvaluator);
 
     @Override
     public boolean getMaoDeOnzeResponse(GameIntel intel) {
@@ -76,55 +76,8 @@ public class RefactorMePleaseBot implements BotServiceProvider {
 
     @Override
     public CardToPlay chooseCard(GameIntel intel) {
-        if (isFirstRound(intel)) {
-            return chooseCardFirstRound(intel);
-        } else {
-            return chooseCardSubsequentRound(intel);
-        }
+        return cardSelector.chooseCard(intel);
     }
-
-    private boolean isFirstRound(GameIntel intel) {
-        return intel.getRoundResults().isEmpty();
-    }
-
-    private CardToPlay chooseCardFirstRound(GameIntel intel) {
-        List<TrucoCard> hand = intel.getCards();
-        TrucoCard vira = intel.getVira();
-
-        if (handEvaluator.hasCopasAndZap(hand, vira)) {
-            return CardToPlay.of(cardSelector.getWeakestCardInHand(intel));
-        }
-
-        if (intel.getOpponentCard().isPresent()) {
-            TrucoCard opponentCard = intel.getOpponentCard().get();
-            TrucoCard strongestCardInHand = cardSelector.getStrongestCardInHand(intel);
-            TrucoCard weakestCardInHand = cardSelector.getWeakestCardInHand(intel);
-
-            if (strongestCardInHand.compareValueTo(opponentCard, vira) > 0) {
-                if (opponentCard.relativeValue(vira) < 8) {
-                    return CardToPlay.of(cardSelector.weakestCapableOfWin(opponentCard, vira, hand));
-                }
-                return CardToPlay.of(strongestCardInHand);
-            } else {
-                return CardToPlay.of(weakestCardInHand);
-            }
-        }
-        return CardToPlay.of(cardSelector.getStrongestCardInHand(intel));
-    }
-
-    private CardToPlay chooseCardSubsequentRound(GameIntel intel) {
-        List<GameIntel.RoundResult> rounds = intel.getRoundResults();
-
-        if (cardSelector.opponentCardIsHiddenOrZap(intel)) {
-            return CardToPlay.of(cardSelector.getWeakestCardInHand(intel));
-        }
-
-        return switch (rounds.get(0)) {
-            case DREW, LOST -> CardToPlay.of(cardSelector.getStrongestCardInHand(intel));
-            case WON -> cardSelector.chooseCardAfterWinningFirstRound(intel);
-        };
-    }
-
 
     @Override
     public int getRaiseResponse(GameIntel intel) {
