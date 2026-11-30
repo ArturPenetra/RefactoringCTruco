@@ -57,4 +57,33 @@ class RaiseDecider {
         HandPower handPower = handEvaluator.getSecondRoundHandPower(hand, vira);
         return handPower.isAtLeast(HandPower.GOOD);
     }
+
+    int getRaiseResponse(GameIntel intel) {
+        boolean isFirstRound = intel.getRoundResults().isEmpty();
+        List<GameIntel.RoundResult> rounds = intel.getRoundResults();
+        List<TrucoCard> hand = intel.getCards();
+        TrucoCard vira = intel.getVira();
+
+        HandPower firstRoundHandPower = handEvaluator.getFirstRoundHandPower(hand, vira);
+
+        if (handEvaluator.isPair(intel)) return 0;
+
+        if (!isFirstRound) {
+            if (rounds.get(0).equals(GameIntel.RoundResult.WON)) {
+                HandPower secondRoundHandPower = handEvaluator.getSecondRoundHandPower(hand, vira);
+                return raiseResponseForHandPower(secondRoundHandPower);
+            }
+            return -1;
+        }
+
+        return raiseResponseForHandPower(firstRoundHandPower);
+    }
+
+    private int raiseResponseForHandPower(HandPower handPower) {
+        return switch (handPower) {
+            case STRONG -> 1;
+            case GOOD -> 0;
+            default -> -1;
+        };
+    }
 }
