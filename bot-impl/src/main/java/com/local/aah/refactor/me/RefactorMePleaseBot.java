@@ -67,8 +67,8 @@ public class RefactorMePleaseBot implements BotServiceProvider {
             return true;
         }
 
-        int handPowerRank = getPowerRankSecondRound(hand, vira);
-        return (handPowerRank >= 3);
+        HandPower handPower = getSecondRoundHandPower(hand, vira);
+        return handPower.isAtLeast(HandPower.GOOD);
     }
 
     @Override
