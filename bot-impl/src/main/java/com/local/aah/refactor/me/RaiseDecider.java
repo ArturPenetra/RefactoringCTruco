@@ -13,6 +13,18 @@ class RaiseDecider {
         this.handEvaluator = handEvaluator;
     }
 
+    boolean getMaoDeOnzeResponse(GameIntel intel) {
+        List<TrucoCard> hand = intel.getCards();
+        TrucoCard vira = intel.getVira();
+
+        if (intel.getOpponentScore() == 11) {
+            return true;
+        }
+        HandPower handPower = handEvaluator.getFirstRoundHandPower(hand, vira);
+
+        return handPower.isAtLeast(HandPower.GOOD);
+    }
+
     boolean decideIfRaises(GameIntel intel) {
         final int elevenHandPoints = 11;
         final int maxHandPoints = 12;

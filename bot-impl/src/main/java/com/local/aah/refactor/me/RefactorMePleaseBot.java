@@ -17,16 +17,7 @@ public class RefactorMePleaseBot implements BotServiceProvider {
 
     @Override
     public boolean getMaoDeOnzeResponse(GameIntel intel) {
-        List<TrucoCard> hand = intel.getCards();
-        TrucoCard vira = intel.getVira();
-
-        if (intel.getOpponentScore() == 11) {
-            return true;
-        }
-        HandPower handPower = handEvaluator.getFirstRoundHandPower(hand, vira);
-
-        return handPower.isAtLeast(HandPower.GOOD);
-
+        return raiseDecider.getMaoDeOnzeResponse(intel);
     }
 
     @Override
