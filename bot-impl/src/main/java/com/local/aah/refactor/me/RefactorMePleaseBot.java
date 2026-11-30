@@ -200,14 +200,6 @@ public class RefactorMePleaseBot implements BotServiceProvider {
     }
 
 
-    public int getPowerRankFirstRound(List<TrucoCard> hand, TrucoCard vira) {
-        return getFirstRoundHandPower(hand, vira).rank();
-    }
-
-    public int getPowerRankSecondRound(List<TrucoCard> hand, TrucoCard vira) {
-        return getSecondRoundHandPower(hand, vira).rank();
-    }
-
     private HandPower getFirstRoundHandPower(List<TrucoCard> hand, TrucoCard vira) {
         return HandPower.forFirstRound(getHandPower(hand, vira));
     }

@@ -32,10 +32,6 @@ enum HandPower {
         }
     }
 
-    int rank() {
-        return rank;
-    }
-
     boolean isAtLeast(HandPower other) {
         return rank >= other.rank;
     }
