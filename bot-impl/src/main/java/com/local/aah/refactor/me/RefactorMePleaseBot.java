@@ -12,6 +12,7 @@ import java.util.List;
 public class RefactorMePleaseBot implements BotServiceProvider {
 
     private final HandEvaluator handEvaluator = new HandEvaluator();
+    private final CardSelector cardSelector = new CardSelector();
 
     @Override
     public boolean getMaoDeOnzeResponse(GameIntel intel) {
@@ -91,35 +92,35 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         TrucoCard vira = intel.getVira();
 
         if (handEvaluator.hasCopasAndZap(hand, vira)) {
-            return CardToPlay.of(getWeakestCardInHand(intel));
+            return CardToPlay.of(cardSelector.getWeakestCardInHand(intel));
         }
 
         if (intel.getOpponentCard().isPresent()) {
             TrucoCard opponentCard = intel.getOpponentCard().get();
-            TrucoCard strongestCardInHand = getStrongestCardInHand(intel);
-            TrucoCard weakestCardInHand = getWeakestCardInHand(intel);
+            TrucoCard strongestCardInHand = cardSelector.getStrongestCardInHand(intel);
+            TrucoCard weakestCardInHand = cardSelector.getWeakestCardInHand(intel);
 
             if (strongestCardInHand.compareValueTo(opponentCard, vira) > 0) {
                 if (opponentCard.relativeValue(vira) < 8) {
-                    return CardToPlay.of(weakestCapableOfWin(opponentCard, vira, hand));
+                    return CardToPlay.of(cardSelector.weakestCapableOfWin(opponentCard, vira, hand));
                 }
                 return CardToPlay.of(strongestCardInHand);
             } else {
                 return CardToPlay.of(weakestCardInHand);
             }
         }
-        return CardToPlay.of(getStrongestCardInHand(intel));
+        return CardToPlay.of(cardSelector.getStrongestCardInHand(intel));
     }
 
     private CardToPlay chooseCardSubsequentRound(GameIntel intel) {
         List<GameIntel.RoundResult> rounds = intel.getRoundResults();
 
         if (opponentCardIsHiddenOrZap(intel)) {
-            return CardToPlay.of(getWeakestCardInHand(intel));
+            return CardToPlay.of(cardSelector.getWeakestCardInHand(intel));
         }
 
         return switch (rounds.get(0)) {
-            case DREW, LOST -> CardToPlay.of(getStrongestCardInHand(intel));
+            case DREW, LOST -> CardToPlay.of(cardSelector.getStrongestCardInHand(intel));
             case WON -> chooseCardAfterWinningFirstRound(intel);
         };
     }
@@ -128,8 +129,8 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         List<GameIntel.RoundResult> rounds = intel.getRoundResults();
         TrucoCard vira = intel.getVira();
         List<TrucoCard> hand = intel.getCards();
-        TrucoCard strongestCardInHand = getStrongestCardInHand(intel);
-        TrucoCard weakestCardInHand = getWeakestCardInHand(intel);
+        TrucoCard strongestCardInHand = cardSelector.getStrongestCardInHand(intel);
+        TrucoCard weakestCardInHand = cardSelector.getWeakestCardInHand(intel);
 
         if (strongestCardInHand.isZap(vira) && rounds.size() == 1) {
             return CardToPlay.of(weakestCardInHand);
@@ -176,34 +177,6 @@ public class RefactorMePleaseBot implements BotServiceProvider {
             case GOOD -> 0;
             default -> -1;
         };
-    }
-
-    private TrucoCard getStrongestCardInHand(GameIntel intel) {
-        TrucoCard vira = intel.getVira();
-        List<TrucoCard> cards = intel.getCards();
-
-        return cards.stream()
-                .max(Comparator.comparingInt(card -> card.relativeValue(vira))).get();
-    }
-
-    private TrucoCard getWeakestCardInHand(GameIntel intel) {
-        TrucoCard vira = intel.getVira();
-        List<TrucoCard> cards = intel.getCards();
-
-        return cards.stream().min(Comparator.comparingInt(card -> card.relativeValue(vira))).get();
-    }
-
-    public TrucoCard weakestCapableOfWin(TrucoCard opponentCard, TrucoCard vira, List<TrucoCard> hand) {
-        TrucoCard weakestCard = null;
-
-        for (TrucoCard card : hand) {
-            if (weakestCard == null || card.compareValueTo(opponentCard, vira) > 0) {
-                if (weakestCard == null || card.compareValueTo(weakestCard, vira) < 0) {
-                    weakestCard = card;
-                }
-            }
-        }
-        return weakestCard;
     }
 
 }
