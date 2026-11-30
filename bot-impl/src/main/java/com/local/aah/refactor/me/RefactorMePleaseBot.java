@@ -153,25 +153,25 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         List<TrucoCard> hand = intel.getCards();
         TrucoCard vira = intel.getVira();
 
-        int firstRoundPowerRank = getPowerRankFirstRound(hand, vira);
+        HandPower firstRoundHandPower = getFirstRoundHandPower(hand, vira);
 
         if (isPair(intel)) return 0;
 
         if (!isFirstRound) {
             if (rounds.get(0).equals(GameIntel.RoundResult.WON)) {
-                int secondRoundPowerRank = getPowerRankSecondRound(hand, vira);
-                return raiseResponseForPowerRank(secondRoundPowerRank);
+                HandPower secondRoundHandPower = getSecondRoundHandPower(hand, vira);
+                return raiseResponseForHandPower(secondRoundHandPower);
             }
             return -1;
         }
 
-        return raiseResponseForPowerRank(firstRoundPowerRank);
+        return raiseResponseForHandPower(firstRoundHandPower);
     }
 
-    private int raiseResponseForPowerRank(int handPowerRank) {
-        return switch (handPowerRank) {
-            case 4 -> 1;
-            case 3 -> 0;
+    private int raiseResponseForHandPower(HandPower handPower) {
+        return switch (handPower) {
+            case STRONG -> 1;
+            case GOOD -> 0;
             default -> -1;
         };
     }
