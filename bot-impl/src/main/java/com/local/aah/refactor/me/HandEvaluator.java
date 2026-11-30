@@ -13,4 +13,12 @@ class HandEvaluator {
         }
         return power;
     }
+
+    HandPower getFirstRoundHandPower(List<TrucoCard> hand, TrucoCard vira) {
+        return HandPower.forFirstRound(getHandPower(hand, vira));
+    }
+
+    HandPower getSecondRoundHandPower(List<TrucoCard> hand, TrucoCard vira) {
+        return HandPower.forSecondRound(getHandPower(hand, vira));
+    }
 }

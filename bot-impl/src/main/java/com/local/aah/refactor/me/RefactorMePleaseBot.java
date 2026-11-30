@@ -21,7 +21,7 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         if (intel.getOpponentScore() == 11) {
             return true;
         }
-        HandPower handPower = getFirstRoundHandPower(hand, vira);
+        HandPower handPower = handEvaluator.getFirstRoundHandPower(hand, vira);
 
         return handPower.isAtLeast(HandPower.GOOD);
 
@@ -42,7 +42,7 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         }
 
         if (rounds.isEmpty()) {
-            HandPower handPower = getFirstRoundHandPower(hand, vira);
+            HandPower handPower = handEvaluator.getFirstRoundHandPower(hand, vira);
 
             return handPower.isAtLeast(HandPower.GOOD);
         }
@@ -55,12 +55,12 @@ public class RefactorMePleaseBot implements BotServiceProvider {
     }
 
     private boolean shouldRaiseAfterWinningFirstRound(List<TrucoCard> hand, TrucoCard vira) {
-        HandPower handPower = getSecondRoundHandPower(hand, vira);
+        HandPower handPower = handEvaluator.getSecondRoundHandPower(hand, vira);
         return !handPower.isAtLeast(HandPower.GOOD);
     }
 
     private boolean shouldRaiseAfterDrawingFirstRound(List<TrucoCard> hand, TrucoCard vira) {
-        HandPower handPower = getSecondRoundHandPower(hand, vira);
+        HandPower handPower = handEvaluator.getSecondRoundHandPower(hand, vira);
         return handPower == HandPower.STRONG;
     }
 
@@ -69,7 +69,7 @@ public class RefactorMePleaseBot implements BotServiceProvider {
             return true;
         }
 
-        HandPower handPower = getSecondRoundHandPower(hand, vira);
+        HandPower handPower = handEvaluator.getSecondRoundHandPower(hand, vira);
         return handPower.isAtLeast(HandPower.GOOD);
     }
 
@@ -155,13 +155,13 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         List<TrucoCard> hand = intel.getCards();
         TrucoCard vira = intel.getVira();
 
-        HandPower firstRoundHandPower = getFirstRoundHandPower(hand, vira);
+        HandPower firstRoundHandPower = handEvaluator.getFirstRoundHandPower(hand, vira);
 
         if (isPair(intel)) return 0;
 
         if (!isFirstRound) {
             if (rounds.get(0).equals(GameIntel.RoundResult.WON)) {
-                HandPower secondRoundHandPower = getSecondRoundHandPower(hand, vira);
+                HandPower secondRoundHandPower = handEvaluator.getSecondRoundHandPower(hand, vira);
                 return raiseResponseForHandPower(secondRoundHandPower);
             }
             return -1;
@@ -191,14 +191,6 @@ public class RefactorMePleaseBot implements BotServiceProvider {
         List<TrucoCard> cards = intel.getCards();
 
         return cards.stream().min(Comparator.comparingInt(card -> card.relativeValue(vira))).get();
-    }
-
-    private HandPower getFirstRoundHandPower(List<TrucoCard> hand, TrucoCard vira) {
-        return HandPower.forFirstRound(handEvaluator.getHandPower(hand, vira));
-    }
-
-    private HandPower getSecondRoundHandPower(List<TrucoCard> hand, TrucoCard vira) {
-        return HandPower.forSecondRound(handEvaluator.getHandPower(hand, vira));
     }
 
     private boolean isPair(GameIntel intel) {
